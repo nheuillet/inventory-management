@@ -4,6 +4,7 @@ export default {
     overview: 'Overview',
     inventory: 'Inventory',
     orders: 'Orders',
+    restocking: 'Restocking',
     finance: 'Finance',
     demandForecast: 'Demand Forecast',
     companyName: 'Catalyst Components',
@@ -102,6 +103,35 @@ export default {
   },
 
   // Orders
+  restocking: {
+    title: 'Restocking',
+    description: 'Recommended purchases for low-stock items within a budget',
+    budget: 'Budget',
+    selectedTotal: 'Selected Total',
+    remaining: 'Remaining Budget',
+    leadTime: 'Est. Lead Time',
+    days: '{count} days',
+    overBudget: 'Selected total exceeds the budget. Lower quantities or deselect items.',
+    placeOrder: 'Place Order',
+    submitting: 'Placing order...',
+    noItems: 'No restocking needed for the current budget and filters.',
+    loadError: 'Failed to load recommendations',
+    orderError: 'Failed to place order',
+    orderPlaced: 'Order {orderNumber} placed. Expected delivery: {date}.',
+    table: {
+      select: 'Select',
+      sku: 'SKU',
+      name: 'Name',
+      supplier: 'Supplier',
+      onHand: 'On Hand',
+      forecast: 'Forecast',
+      quantity: 'Order Qty',
+      unitCost: 'Unit Cost',
+      leadTime: 'Lead Time (days)',
+      lineCost: 'Line Cost'
+    }
+  },
+
   orders: {
     title: 'Orders',
     description: 'View and manage customer orders',
@@ -112,6 +142,12 @@ export default {
     onTimeDelivery: 'On-Time Delivery',
     itemsCount: '{count} items',
     quantity: 'Qty',
+    submittedOrders: 'Submitted Orders',
+    noSubmittedOrders: 'No restocking orders submitted yet',
+    unitCost: 'Unit Cost',
+    leadTime: 'Lead Time',
+    leadTimeDays: '{count} days',
+    total: 'Total',
     table: {
       orderNumber: 'Order Number',
       orderId: 'Order ID',
