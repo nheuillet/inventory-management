@@ -144,6 +144,7 @@ export default {
     quantity: 'Qty',
     submittedOrders: 'Submitted Orders',
     noSubmittedOrders: 'No restocking orders submitted yet',
+    submittedLoadError: 'Failed to load submitted orders',
     unitCost: 'Unit Cost',
     leadTime: 'Lead Time',
     leadTimeDays: '{count} days',

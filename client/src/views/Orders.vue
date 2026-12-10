@@ -5,11 +5,13 @@
       <p>{{ t('orders.description') }}</p>
     </div>
 
-    <div class="card" v-if="submittedOrders.length > 0 || submittedLoaded">
+    <div class="card">
       <div class="card-header">
         <h3 class="card-title">{{ t('orders.submittedOrders') }} ({{ submittedOrders.length }})</h3>
       </div>
-      <div v-if="submittedOrders.length === 0" class="submitted-empty">{{ t('orders.noSubmittedOrders') }}</div>
+      <div v-if="submittedLoading" class="loading">{{ t('common.loading') }}</div>
+      <div v-else-if="submittedError" class="error">{{ submittedError }}</div>
+      <div v-else-if="submittedOrders.length === 0" class="submitted-empty">{{ t('orders.noSubmittedOrders') }}</div>
       <div v-else class="table-container">
         <table>
           <thead>
@@ -140,15 +142,19 @@ export default {
     const orders = ref([])
     // Restocking orders: independent of the status/month filters
     const submittedOrders = ref([])
-    const submittedLoaded = ref(false)
+    const submittedLoading = ref(true)
+    const submittedError = ref(null)
 
     const loadSubmittedOrders = async () => {
       try {
+        submittedLoading.value = true
+        submittedError.value = null
         submittedOrders.value = await api.getRestockingOrders()
       } catch (err) {
+        submittedError.value = t('orders.submittedLoadError') + ': ' + err.message
         console.error('Failed to load submitted orders', err)
       } finally {
-        submittedLoaded.value = true
+        submittedLoading.value = false
       }
     }
 
@@ -220,7 +226,8 @@ export default {
       error,
       orders,
       submittedOrders,
-      submittedLoaded,
+      submittedLoading,
+      submittedError,
       getOrdersByStatus,
       getOrderStatusClass,
       formatDate,
