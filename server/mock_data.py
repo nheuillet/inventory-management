@@ -32,6 +32,14 @@ category_spending = spending_data['category_spending']
 # Load transactions
 recent_transactions = load_json_file('transactions.json')
 
+# Supplier catalog for restocking: unit cost, category and lead time per demand-forecast SKU.
+# Needed because demand SKUs (e.g. WDG-001) mostly do not exist in inventory.json,
+# so cost and lead time cannot be derived from inventory.
+suppliers = load_json_file('suppliers.json')
+
+# Restocking orders submitted via the API (in memory only, lost on restart)
+restocking_orders = []
+
 # Load purchase orders
 purchase_orders = load_json_file('purchase_orders.json')
 

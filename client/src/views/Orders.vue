@@ -5,6 +5,51 @@
       <p>{{ t('orders.description') }}</p>
     </div>
 
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">{{ t('orders.submittedOrders') }} ({{ submittedOrders.length }})</h3>
+      </div>
+      <div v-if="submittedLoading" class="loading">{{ t('common.loading') }}</div>
+      <div v-else-if="submittedError" class="error">{{ submittedError }}</div>
+      <div v-else-if="submittedOrders.length === 0" class="submitted-empty">{{ t('orders.noSubmittedOrders') }}</div>
+      <div v-else class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>{{ t('orders.table.orderNumber') }}</th>
+              <th>{{ t('orders.table.orderDate') }}</th>
+              <th>{{ t('orders.table.items') }}</th>
+              <th>{{ t('orders.total') }}</th>
+              <th>{{ t('orders.leadTime') }}</th>
+              <th>{{ t('orders.table.expectedDelivery') }}</th>
+              <th>{{ t('orders.table.status') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="so in submittedOrders" :key="so.id">
+              <td><strong>{{ so.order_number }}</strong></td>
+              <td>{{ formatDate(so.order_date) }}</td>
+              <td>
+                <details class="items-details">
+                  <summary class="items-summary">{{ t('orders.itemsCount', { count: so.items.length }) }}</summary>
+                  <div class="items-dropdown">
+                    <div v-for="item in so.items" :key="item.sku" class="item-entry">
+                      <span class="item-name">{{ item.sku }} - {{ item.name }}</span>
+                      <span class="item-meta">{{ t('orders.quantity') }}: {{ item.quantity }} @ {{ currencySymbol }}{{ item.unit_cost.toLocaleString() }}</span>
+                    </div>
+                  </div>
+                </details>
+              </td>
+              <td><strong>{{ currencySymbol }}{{ so.total_cost.toLocaleString() }}</strong></td>
+              <td>{{ t('orders.leadTimeDays', { count: so.lead_time_days }) }}</td>
+              <td>{{ formatDate(so.expected_delivery) }}</td>
+              <td><span class="badge info">{{ so.status }}</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
     <div v-if="loading" class="loading">{{ t('common.loading') }}</div>
     <div v-else-if="error" class="error">{{ error }}</div>
     <div v-else>
@@ -95,6 +140,23 @@ export default {
     const loading = ref(true)
     const error = ref(null)
     const orders = ref([])
+    // Restocking orders: independent of the status/month filters
+    const submittedOrders = ref([])
+    const submittedLoading = ref(true)
+    const submittedError = ref(null)
+
+    const loadSubmittedOrders = async () => {
+      try {
+        submittedLoading.value = true
+        submittedError.value = null
+        submittedOrders.value = await api.getRestockingOrders()
+      } catch (err) {
+        submittedError.value = t('orders.submittedLoadError') + ': ' + err.message
+        console.error('Failed to load submitted orders', err)
+      } finally {
+        submittedLoading.value = false
+      }
+    }
 
     // Use shared filters
     const {
@@ -153,13 +215,19 @@ export default {
       })
     }
 
-    onMounted(loadOrders)
+    onMounted(() => {
+      loadOrders()
+      loadSubmittedOrders()
+    })
 
     return {
       t,
       loading,
       error,
       orders,
+      submittedOrders,
+      submittedLoading,
+      submittedError,
       getOrdersByStatus,
       getOrderStatusClass,
       formatDate,
@@ -275,5 +343,10 @@ export default {
 .item-meta {
   font-size: 0.813rem;
   color: #64748b;
+}
+.submitted-empty {
+  color: #64748b;
+  padding: 1rem;
+  text-align: center;
 }
 </style>
