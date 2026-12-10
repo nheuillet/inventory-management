@@ -135,6 +135,30 @@ class TestBacklogEndpoints:
         for item in data:
             assert item["days_delayed"] >= 0
 
+    def test_backlog_items_have_warehouse_and_category(self, client):
+        """Test backlog items carry the fields needed for filtering."""
+        for item in client.get("/api/backlog").json():
+            assert item["warehouse"]
+            assert item["category"]
+
+    def test_backlog_filter_by_warehouse(self, client):
+        """Test filtering backlog by warehouse."""
+        total = len(client.get("/api/backlog").json())
+        data = client.get("/api/backlog?warehouse=Tokyo").json()
+        assert 0 < len(data) < total
+        assert all(item["warehouse"] == "Tokyo" for item in data)
+
+    def test_backlog_filter_by_category(self, client):
+        """Test filtering backlog by category (case-insensitive)."""
+        data = client.get("/api/backlog?category=actuators").json()
+        assert len(data) > 0
+        assert all(item["category"].lower() == "actuators" for item in data)
+
+    def test_backlog_filter_no_match(self, client):
+        """Test a filter matching nothing returns an empty list."""
+        response = client.get("/api/backlog?warehouse=Nowhere")
+        assert response.status_code == 200
+        assert response.json() == []
 
 class TestSpendingEndpoints:
     """Test suite for spending-related endpoints."""
